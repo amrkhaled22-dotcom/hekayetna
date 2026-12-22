@@ -1,4 +1,4 @@
-const API = 'PUT_YOUR_WEB_APP_URL_HERE';
+const API = 'https://script.google.com/macros/s/AKfycby8HXxY-tGjDHsQNZ0DqKvkgbRpPZ8m7QhceEnNygCSgDKNEGmlyCbGEH1AQQbmBoI/exec';
 
 const $ = s => document.querySelector(s);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
