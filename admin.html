@@ -1,0 +1,56 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>حكايتنا</title><link rel="stylesheet" href="style.css"></head>
+<body data-admin="1">
+<form id="gate"><h1>حكايتنا</h1><input id="pw" type="password" placeholder="الباسورد" aria-label="الباسورد" required><button>ادخل</button><div id="msg" role="status"></div></form>
+<main id="app" hidden>
+  <h1>ضيف حاجة جديدة</h1>
+  <a href="index.html">شوف صفحة العرض</a>
+  <form id="add">
+    <select id="type" aria-label="النوع"><option value="memory">حاجة حصلت</option><option value="todo">حاجة قررنا نعملها</option><option value="event">مناسبة بعداد</option></select>
+    <input id="title" placeholder="العنوان" aria-label="العنوان" required>
+    <input id="date" type="date" aria-label="التاريخ">
+    <textarea id="note" rows="3" placeholder="التفاصيل" aria-label="التفاصيل"></textarea>
+    <input id="file" type="file" accept="image/*" aria-label="الصورة">
+    <button id="save">احفظ</button><div id="status" role="status"></div>
+  </form>
+  <h2>كل اللي متسجل</h2><div id="list" class="grid"></div>
+</main>
+<script src="config.js"></script>
+<script>
+async function shrink(file) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = bmp.width * k; c.height = bmp.height * k;
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .82).split(',')[1];
+}
+function show(items) {
+  $('#list').replaceChildren(...items.map(it => {
+    const c = card(it), row = el('div', '', 'row');
+    if (it.done) c.classList.add('done');
+    const btn = (text, action) => {
+      const b = el('button', text);
+      let sure = action !== 'delete';
+      b.onclick = async () => {
+        if (!sure) { sure = true; b.textContent = 'دوس تاني للمسح'; return; }
+        b.disabled = true;
+        try { show(await call({ action, id: it.id })); } catch (e) { $('#status').textContent = e.message; b.disabled = false; }
+      };
+      row.append(b);
+    };
+    if (it.type === 'todo') btn(it.done ? 'لسه معملناهاش' : 'عملناها', 'toggle');
+    btn('امسح', 'delete'); c.append(row); return c;
+  }));
+}
+$('#add').onsubmit = async e => {
+  e.preventDefault();
+  const type = $('#type').value, date = $('#date').value;
+  if (type !== 'todo' && !date) { $('#status').textContent = 'اختار التاريخ الأول'; return; }
+  $('#save').disabled = true; $('#status').textContent = 'بيتحفظ...';
+  try {
+    const f = $('#file').files[0];
+    show(await call({ action: 'add', type, date, title: $('#title').value, note: $('#note').value, image: f ? await shrink(f) : '' }));
+    $('#add').reset(); $('#status').textContent = 'اتحفظ';
+  } catch (err) { $('#status').textContent = err.message; }
+  $('#save').disabled = false;
+};
+login(show);
+</script></body></html>
