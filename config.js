@@ -1,4 +1,4 @@
-const API = 'https://script.google.com/macros/s/AKfycbw9TCKQuEfEKxsuMd2WMJStQLZuzuupPiJiX9Z_DOtqmziHCJ1h67G5UgF9MTNwWhzg/exec';
+const API = 'https://script.google.com/macros/s/AKfycbwOyua2s8nlAN1Qk3U3w5P64Wk_RHMkixpcrsAGf1LCqWE7LDKegsMnDROwxLYq7iMt/exec';
 
 const $ = s => document.querySelector(s);
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
