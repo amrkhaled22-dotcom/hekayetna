@@ -16,3 +16,21 @@ button{background:var(--rose);color:var(--bg);border:0;font-weight:700;cursor:po
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-wrap:anywhere}
 .card img{width:100%;aspect-ratio:4/5;object-fit:cover}time{opacity:.7}p{white-space:pre-line;margin:.3em 0}
 .done h3{text-decoration:line-through}.row{display:flex;gap:8px;margin-top:8px}a{color:var(--rose)}
+
+/* موبايل */
+html,body{overflow-x:hidden;max-width:100%}
+@media(max-width:600px){
+body{font-size:16px;background-attachment:scroll!important}
+main{padding:16px 12px 90px!important}
+h1{font-size:2.1rem!important}h2{font-size:1.25rem}
+.count{border-radius:44px 44px 14px 14px;padding:22px 8px 16px}
+.units{gap:4px}.units div{min-width:0}.units b{font-size:1.8rem}.units span{font-size:.8rem}
+.grid{grid-template-columns:1fr}
+#memories .card:not(.seen){translate:0 50px!important;rotate:0deg!important}
+#gate{gap:9px!important;padding:16px!important}
+#gate .lock{width:100px!important}
+#gate h1{font-size:2.5rem!important}
+input,select,textarea{font-size:16px}
+.full img{max-height:55vh!important}
+#fxbtn,body>button{font-size:.75rem!important;padding:6px 10px!important}
+}
