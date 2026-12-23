@@ -58,5 +58,33 @@ $('#add').onsubmit = async e => {
   } catch (err) { $('#status').textContent = err.message; }
   $('#save').disabled = false;
 };
+// فيديوهات الشريط: من غير تاريخ، وأكتر من فيديو مرة واحدة
+function ui() {
+  const t = $('#type').value, video = t === 'reel' || t === 'gift';
+  $('#date').hidden = $('#note').hidden = video;
+  $('#file').multiple = t === 'reel';
+  $('#title').required = t !== 'reel';
+}
+$('#type').onchange = ui;
+const single = $('#add').onsubmit;
+$('#add').onsubmit = async e => {
+  if ($('#type').value !== 'reel') { await single(e); ui(); return; }
+  e.preventDefault();
+  const files = [...$('#file').files], title = $('#title').value.trim(), failed = [];
+  if (!files.length) { $('#status').textContent = 'اختار فيديو'; return; }
+  $('#save').disabled = true;
+  for (const [i, f] of files.entries()) {
+    $('#status').textContent = `بيرفع ${i + 1} من ${files.length}، متقفلش الصفحة...`;
+    try {
+      if (!f.type.startsWith('video/')) throw new Error('مش فيديو');
+      if (f.size > 25e6) throw new Error('أكبر من ٢٥ ميجا');
+      const name = title ? title + (files.length > 1 ? ' ' + (i + 1) : '') : f.name.replace(/\.[^.]+$/, '');
+      show(await call({ action: 'add', type: 'reel', date: '', note: '', title: name, video: await read(f), mime: f.type }));
+    } catch (err) { failed.push(f.name + ' (' + err.message + ')'); }
+  }
+  $('#status').textContent = failed.length ? 'دول ما اترفعوش: ' + failed.join('، ') : 'اترفعوا كلهم';
+  $('#file').value = ''; $('#title').value = '';
+  $('#save').disabled = false;
+};
 login(show);
 </script></body></html>
