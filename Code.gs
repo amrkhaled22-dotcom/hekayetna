@@ -40,7 +40,9 @@ function doPost(e) {
       HEAD.forEach((h, i) => o[h] = r[i] instanceof Date ? Utilities.formatDate(r[i], tz, 'yyyy-MM-dd') : String(r[i]));
       return o;
     });
-    return out({items});
+    // فيديو الهدية مبيتبعتش لصفحة العرض قبل ٢٨/١٢
+    const open = isAdmin || Utilities.formatDate(new Date(), 'Africa/Cairo', 'MMdd') >= '1228';
+    return out({items: items.filter(i => open || i.type !== 'gift')});
   } catch (err) {
     return out({error:'حصلت مشكلة: ' + err.message});
   }
@@ -52,8 +54,9 @@ function write(q, sh, p) {
   try {
     if (q.action === 'add') {
       let img = '';
-      if (q.image) {
-        const blob = Utilities.newBlob(Utilities.base64Decode(q.image), 'image/jpeg', Date.now() + '.jpg');
+      const data = q.video || q.image;
+      if (data) {
+        const blob = Utilities.newBlob(Utilities.base64Decode(data), q.video ? q.mime : 'image/jpeg', Date.now() + (q.video ? '.mp4' : '.jpg'));
         const f = DriveApp.getFolderById(p.getProperty('FOLDER')).createFile(blob);
         f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
         img = f.getId();

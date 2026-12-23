@@ -5,11 +5,11 @@
   <h1>ضيف حاجة جديدة</h1>
   <a href="index.html">شوف صفحة العرض</a>
   <form id="add">
-    <select id="type" aria-label="النوع"><option value="memory">حاجة حصلت</option><option value="todo">حاجة قررنا نعملها</option><option value="event">مناسبة بعداد</option></select>
+    <select id="type" aria-label="النوع"><option value="memory">حاجة حصلت</option><option value="todo">حاجة قررنا نعملها</option><option value="event">مناسبة بعداد</option><option value="gift">فيديو الهدية</option><option value="reel">فيديو للشريط</option></select>
     <input id="title" placeholder="العنوان" aria-label="العنوان" required>
     <input id="date" type="date" aria-label="التاريخ">
     <textarea id="note" rows="3" placeholder="التفاصيل" aria-label="التفاصيل"></textarea>
-    <input id="file" type="file" accept="image/*" aria-label="الصورة">
+    <input id="file" type="file" accept="image/*,video/*" aria-label="الصورة أو الفيديو">
     <button id="save">احفظ</button><div id="status" role="status"></div>
   </form>
   <h2>كل اللي متسجل</h2><div id="list" class="grid"></div>
@@ -22,6 +22,7 @@ async function shrink(file) {
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', .82).split(',')[1];
 }
+const read = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
 function show(items) {
   $('#list').replaceChildren(...items.map(it => {
     const c = card(it), row = el('div', '', 'row');
@@ -37,17 +38,22 @@ function show(items) {
       row.append(b);
     };
     if (it.type === 'todo') btn(it.done ? 'لسه معملناهاش' : 'عملناها', 'toggle');
-    btn('امسح', 'delete'); c.append(row); return c;
+    btn('امسح', 'delete'); c.append(row);
+    if (it.type === 'gift' || it.type === 'reel') { const a = el('a', 'شوف الفيديو'); a.href = 'https://drive.google.com/file/d/' + it.img + '/view'; a.target = '_blank'; c.append(a); } return c;
   }));
 }
 $('#add').onsubmit = async e => {
   e.preventDefault();
   const type = $('#type').value, date = $('#date').value;
-  if (type !== 'todo' && !date) { $('#status').textContent = 'اختار التاريخ الأول'; return; }
+  const f = $('#file').files[0], isVideo = !!f && f.type.startsWith('video/');
+  const needsVideo = type === 'gift' || type === 'reel';
+  if (needsVideo && !isVideo) { $('#status').textContent = 'اختار فيديو'; return; }
+  if (!needsVideo && isVideo) { $('#status').textContent = 'النوع ده بياخد صورة مش فيديو'; return; }
+  if (isVideo && f.size > 25e6) { $('#status').textContent = 'الفيديو أكبر من ٢٥ ميجا، صغره الأول'; return; }
+  if (type !== 'todo' && !needsVideo && !date) { $('#status').textContent = 'اختار التاريخ الأول'; return; }
   $('#save').disabled = true; $('#status').textContent = 'بيتحفظ...';
   try {
-    const f = $('#file').files[0];
-    show(await call({ action: 'add', type, date, title: $('#title').value, note: $('#note').value, image: f ? await shrink(f) : '' }));
+    show(await call({ action: 'add', type, date, title: $('#title').value, note: $('#note').value, image: f && !isVideo ? await shrink(f) : '', video: isVideo ? await read(f) : '', mime: isVideo ? f.type : '' }));
     $('#add').reset(); $('#status').textContent = 'اتحفظ';
   } catch (err) { $('#status').textContent = err.message; }
   $('#save').disabled = false;

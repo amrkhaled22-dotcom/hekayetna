@@ -8,6 +8,7 @@ const label = () => btn.textContent = song.paused || song.muted ? '🔇 شغّل
 btn.onclick = e => { e.stopPropagation(); if (song.paused || song.muted) { song.muted = false; song.play(); } else song.pause(); };
 ['play', 'pause', 'volumechange'].forEach(n => song.addEventListener(n, label));
 label(); document.body.append(btn);
+addEventListener('gift-video', () => song.pause());
 
 // المتصفح مش بيسمح بالصوت غير بعد ضغطة، فبنبدأها صامتة مع زرار الدخول
 gate.addEventListener('submit', () => { song.muted = true; song.play().catch(() => {}); });

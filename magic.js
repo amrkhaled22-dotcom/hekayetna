@@ -55,9 +55,21 @@ const gift = make('div', 'gift'), g = make('button', '', '🎁'), note = make('p
 g.setAttribute('aria-label', 'افتحي الهدية');
 g.onclick = () => {
   const d = new Date();
-  if (d.getMonth() === 11 && d.getDate() >= 28) { g.textContent = '💐'; note.textContent = 'كل سنة وإنتي حبيبتي يا ندى ❤️'; }
+  if (d.getMonth() === 11 && d.getDate() >= 28) { g.textContent = '💐'; note.textContent = 'كل سنة وإنتي حبيبتي يا ندى ❤️'; video(); }
   else note.textContent = 'لسه بدري 😉 بتتفتح يوم ٢٨';
 };
+async function video() {
+  const box = make('div', 'full'), x = make('button', '', 'اقفل'), wait = make('p', '', 'ثانية واحدة...');
+  x.onclick = () => box.remove(); box.append(wait, x); document.body.append(box);
+  try {
+    const v = (await call({ action: 'list' })).filter(i => i.type === 'gift' && i.img).pop();
+    if (!v) return box.remove();
+    dispatchEvent(new Event('gift-video')); // بيوقف الأغنية
+    const f = make('iframe', ''); f.src = 'https://drive.google.com/file/d/' + encodeURIComponent(v.img) + '/preview';
+    f.allow = 'autoplay; fullscreen'; f.allowFullscreen = true; f.style.cssText = 'width:min(92vw,720px);height:65vh;border:0';
+    wait.replaceWith(f);
+  } catch (e) { wait.textContent = e.message; }
+}
 gift.append(g, note);
 document.getElementById('events').after(gift, play);
 
