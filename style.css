@@ -1,9 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Mada:wght@400;700&display=swap');
+@font-face{font-family:'SF Mada';src:local('SF Mada'),url('sfmada.ttf');font-display:swap}
 :root{--bg:#f4eff8;--card:#fff;--ink:#2d1b3f;--rose:#b83862;--line:#d9cce3;--night:#2d1b3f}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191023;--card:#261a35;--ink:#f1e9f7;--rose:#f27a9f;--line:#46325c;--night:#38224f}}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,sans-serif}
-h1,h2,h3{font-family:'Reem Kufi',sans-serif;line-height:1.4;margin:.3em 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 'SF Mada',Mada,sans-serif}
+h1,h2,h3{font-family:'SF Mada',Mada,sans-serif;line-height:1.4;margin:.3em 0}
 h1{font-size:2.6rem;text-align:center}h2{margin-top:2em;color:var(--rose)}
 main{max-width:820px;margin:auto;padding:24px 16px 60px}
 form{display:grid;gap:10px}#gate{max-width:320px;margin:20vh auto;padding:16px;text-align:center}
@@ -11,7 +12,7 @@ input,select,textarea,button{font:inherit;color:inherit;background:var(--card);b
 button{background:var(--rose);color:var(--bg);border:0;font-weight:700;cursor:pointer}
 .count{background:var(--night);color:#fff;border-radius:120px 120px 16px 16px;padding:34px 12px 22px;text-align:center;margin:18px 0}
 .units{display:flex;justify-content:center;gap:8px}.units div{flex:1;max-width:120px}
-.units b{display:block;font:700 2.6rem 'Reem Kufi',sans-serif;font-variant-numeric:tabular-nums}
+.units b{display:block;font:700 2.6rem 'SF Mada',Mada,sans-serif;font-variant-numeric:tabular-nums}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-wrap:anywhere}
 .card img{width:100%;aspect-ratio:4/5;object-fit:cover}time{opacity:.7}p{white-space:pre-line;margin:.3em 0}
