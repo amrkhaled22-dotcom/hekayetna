@@ -80,7 +80,11 @@ requestAnimationFrame(function frame(now) {
     p.vy += p.grav * dt; p.x += (p.vx + Math.sin(p.t * 1.6 + p.a) * 14) * dt; p.y += p.vy * dt;
     g.save(); g.translate(p.x, p.y); g.rotate(Math.sin(p.t * 2 + p.a) * .35); g.scale(p.s, p.s);
     g.globalAlpha = p.alpha * Math.min(1, p.t * 4, (p.life - p.t) * 2);
-    g.fillStyle = p.c; g.fill(heart); g.restore();
+    g.fillStyle = g.strokeStyle = p.c; g.lineWidth = 2;
+    const kind = p.a % 3 | 0;
+    if (kind === 1) g.stroke(heart); else g.fill(heart);
+    if (kind === 0) { g.translate(11, 6); g.scale(.55, .55); g.fill(heart); }
+    g.restore();
   }
   requestAnimationFrame(frame);
 });
