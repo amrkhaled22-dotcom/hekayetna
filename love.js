@@ -24,7 +24,7 @@ const io = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEa
   e.target.style.transitionDelay = i * 110 + 'ms';
   e.target.classList.add('seen'); io.unobserve(e.target);
   setTimeout(() => e.target.style.transitionDelay = '', 900 + i * 110);
-}));
+}), { threshold: .25 });
 new MutationObserver(() => app.querySelectorAll('.card:not(.seen)').forEach(c => io.observe(c))).observe(app, { childList: true, subtree: true });
 
 // جمل الحب

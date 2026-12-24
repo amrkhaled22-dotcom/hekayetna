@@ -34,5 +34,12 @@ css.textContent = `
 @keyframes sway{50%{translate:-6px 0}}
 @keyframes bob{50%{transform:translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){#memories .card:not(.seen){translate:0;rotate:0deg}}`;
+css.textContent += `
+#memories .card.seen img{animation:develop 2s ease both,ken 9s ease-in-out 2s infinite alternate}
+#memories .card.seen h3{animation:rise .7s .8s both}
+#memories .card.seen time{display:inline-block;animation:rise .7s 1.1s both}
+#memories .card.seen p{animation:rise .7s 1.4s both}
+@keyframes develop{from{filter:brightness(2.4) sepia(1) blur(10px);clip-path:inset(0 0 100% 0)}45%{clip-path:inset(0)}to{filter:none;clip-path:inset(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}`;
 document.head.append(css);
 })();
