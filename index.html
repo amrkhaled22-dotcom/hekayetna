@@ -36,6 +36,7 @@ login(items => {
   });
   const tick = () => timers.forEach(f => f()); tick(); setInterval(tick, 1000);
   items.filter(i => i.type === 'memory').sort((a, b) => b.date.localeCompare(a.date)).forEach(i => $('#memories').append(card(i)));
+  if (!items.some(i => i.type === 'todo')) $('#todos').append(el('p', 'لسه مقررناش حاجة، ضيفوا أول حلم.'));
   items.filter(i => i.type === 'todo').forEach(i => { const c = card(i); if (i.done) { c.classList.add('done'); c.append(el('b', 'عملناها ✓')); } $('#todos').append(c); });
   if (!$('#memories').children.length) $('#memories').append(el('p', 'لسه مفيش ذكريات، ضيفوا أول واحدة من صفحة الأدمن.'));
 });

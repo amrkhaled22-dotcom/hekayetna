@@ -38,6 +38,7 @@ function show(items) {
       row.append(b);
     };
     if (it.type === 'todo') btn(it.done ? 'لسه معملناهاش' : 'عملناها', 'toggle');
+    const edit = el('button', 'عدّل'); edit.onclick = () => startEdit(it); row.append(edit);
     btn('امسح', 'delete'); c.append(row);
     if (it.type === 'gift' || it.type === 'reel') { const a = el('a', 'شوف الفيديو'); a.href = 'https://drive.google.com/file/d/' + it.img + '/view'; a.target = '_blank'; c.append(a); } return c;
   }));
@@ -84,6 +85,39 @@ $('#add').onsubmit = async e => {
   }
   $('#status').textContent = failed.length ? 'دول ما اترفعوش: ' + failed.join('، ') : 'اترفعوا كلهم';
   $('#file').value = ''; $('#title').value = '';
+  $('#save').disabled = false;
+};
+// التعديل
+let editing = null;
+const cancel = el('button', 'إلغاء التعديل'); cancel.type = 'button'; cancel.hidden = true;
+$('#save').after(cancel);
+function stopEdit() {
+  editing = null; $('#add').reset(); $('#type').disabled = false; cancel.hidden = true; $('#save').textContent = 'احفظ'; ui();
+}
+cancel.onclick = () => { stopEdit(); $('#status').textContent = ''; };
+function startEdit(it) {
+  stopEdit(); editing = it;
+  $('#type').value = it.type; $('#type').disabled = true; ui();
+  $('#file').multiple = false;
+  $('#title').value = it.title; $('#title').required = true; $('#date').value = it.date; $('#note').value = it.note;
+  cancel.hidden = false; $('#save').textContent = 'احفظ التعديل';
+  $('#status').textContent = 'سيب خانة الملف فاضية لو مش عاوز تغير الصورة أو الفيديو';
+  $('#add').scrollIntoView({ behavior: 'smooth' });
+}
+const addNew = $('#add').onsubmit;
+$('#add').onsubmit = async e => {
+  if (!editing) return addNew(e);
+  e.preventDefault();
+  const { id, type } = editing, f = $('#file').files[0], needsVideo = type === 'reel' || type === 'gift';
+  if (f && needsVideo !== f.type.startsWith('video/')) { $('#status').textContent = needsVideo ? 'اختار فيديو' : 'اختار صورة'; return; }
+  if (f && needsVideo && f.size > 25e6) { $('#status').textContent = 'الفيديو أكبر من ٢٥ ميجا'; return; }
+  if ((type === 'memory' || type === 'event') && !$('#date').value) { $('#status').textContent = 'اختار التاريخ'; return; }
+  $('#save').disabled = true; $('#status').textContent = 'بيتحفظ...';
+  try {
+    show(await call({ action: 'edit', id, title: $('#title').value, date: $('#date').value, note: $('#note').value,
+      image: f && !needsVideo ? await shrink(f) : '', video: f && needsVideo ? await read(f) : '', mime: f ? f.type : '' }));
+    stopEdit(); $('#status').textContent = 'اتعدل';
+  } catch (err) { $('#status').textContent = err.message; }
   $('#save').disabled = false;
 };
 login(show);

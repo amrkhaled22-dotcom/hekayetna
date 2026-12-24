@@ -53,20 +53,17 @@ function write(q, sh, p) {
   lock.waitLock(20000);
   try {
     if (q.action === 'add') {
-      let img = '';
-      const data = q.video || q.image;
-      if (data) {
-        const blob = Utilities.newBlob(Utilities.base64Decode(data), q.video ? q.mime : 'image/jpeg', Date.now() + (q.video ? '.mp4' : '.jpg'));
-        const f = DriveApp.getFolderById(p.getProperty('FOLDER')).createFile(blob);
-        f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-        img = f.getId();
-      }
-      sh.appendRow([Utilities.getUuid(), q.type, "'" + q.title, "'" + q.date, "'" + q.note, img, '']);
+      sh.appendRow([Utilities.getUuid(), q.type, "'" + q.title, "'" + q.date, "'" + q.note, upload(q, p), '']);
       return;
     }
     const rows = sh.getDataRange().getValues();
     const i = rows.findIndex(r => r[0] === q.id);
     if (i < 1) return;
+    if (q.action === 'edit') {
+      const img = upload(q, p);
+      sh.getRange(i + 1, 3, 1, 4).setValues([["'" + q.title, "'" + q.date, "'" + q.note, img || rows[i][5]]]);
+      if (img && rows[i][5]) DriveApp.getFileById(rows[i][5]).setTrashed(true);
+    }
     if (q.action === 'toggle') sh.getRange(i + 1, 7).setValue(rows[i][6] ? '' : '1');
     if (q.action === 'delete') {
       if (rows[i][5]) DriveApp.getFileById(rows[i][5]).setTrashed(true);
@@ -75,4 +72,13 @@ function write(q, sh, p) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function upload(q, p) { // بيرفع الصورة أو الفيديو على درايف ويرجع رقم الملف
+  const data = q.video || q.image;
+  if (!data) return '';
+  const blob = Utilities.newBlob(Utilities.base64Decode(data), q.video ? q.mime : 'image/jpeg', Date.now() + (q.video ? '.mp4' : '.jpg'));
+  const f = DriveApp.getFolderById(p.getProperty('FOLDER')).createFile(blob);
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return f.getId();
 }

@@ -35,3 +35,5 @@ input,select,textarea{font-size:16px}
 .full img{max-height:55vh!important}
 #fxbtn,body>button{font-size:.75rem!important;padding:6px 10px!important}
 }
+/* الزراير العايمة تظهر بعد الدخول بس */
+body:has(#app[hidden])>button{display:none}
