@@ -67,3 +67,65 @@ new MutationObserver((_, o) => {
   veil.animate([{ opacity: 1 }, { opacity: 1, offset: .6 }, { opacity: 0 }], { duration: 1800, fill: 'forwards' }).onfinish = () => veil.remove();
 }).observe(app, { attributes: true });
 })();
+
+// العرض المبهر في صفحة الدخول
+(() => {
+if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+const gate = document.getElementById('gate'), app = document.getElementById('app'), pw = document.getElementById('pw');
+const css = document.createElement('style');
+css.textContent = `
+#gate canvas{position:fixed;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
+#gate h1{background:linear-gradient(90deg,#fff,#ff9fc0,#d9a6ff,#fff) 0/300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 5s linear infinite}
+#gate>h1,#gate>.sub,#gate>input,#gate>button{transition:opacity .8s,translate .8s cubic-bezier(.2,1.5,.4,1)}
+@starting-style{#gate>h1,#gate>.sub,#gate>input,#gate>button{opacity:0;translate:0 50px}}`;
+document.head.append(css);
+
+const cv = document.createElement('canvas'), g = cv.getContext('2d');
+gate.prepend(cv);
+let W, H;
+const size = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; };
+size(); addEventListener('resize', size);
+const R = (a, b) => a + Math.random() * (b - a);
+const colors = ['#ff5f92', '#ff9fc0', '#d9a6ff', '#ffffff', '#ffd166'];
+// نقط بترسم قلب
+const dots = Array.from({ length: innerWidth < 600 ? 450 : 900 }, (_, i) => {
+  const t = R(0, Math.PI * 2), k = i % 4 ? R(.92, 1.04) : R(.2, 1);
+  return { x: 16 * Math.sin(t) ** 3 * k, y: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * k,
+    px: R(0, innerWidth), py: R(0, innerHeight), c: colors[i % 5], s: R(1, 3), vx: 0, vy: 0 };
+});
+// قلوب جاية من العمق
+const deep = Array.from({ length: 30 }, () => ({ x: R(-1, 1), y: R(-1, 1), z: R(.1, 1) }));
+let kick = 0, boom = 0, prev = performance.now();
+pw.addEventListener('input', () => kick = 1); // القلب بينط مع كل حرف
+
+requestAnimationFrame(function draw(now) {
+  const dt = Math.min((now - prev) / 1000, .05); prev = now;
+  if (boom && now - boom > 2200) return cv.remove();
+  g.clearRect(0, 0, W, H);
+  g.textAlign = 'center';
+  deep.forEach(d => {
+    d.z -= dt * .18; if (d.z < .08) Object.assign(d, { x: R(-1, 1), y: R(-1, 1), z: 1 });
+    g.globalAlpha = (1 - d.z) * .7; g.font = `${Math.min(60, 8 / d.z)}px serif`;
+    g.fillText('💗', W / 2 + d.x / d.z * W * .25, H / 2 + d.y / d.z * H * .25);
+  });
+  kick *= .92;
+  const beat = 1 + Math.max(0, Math.sin(now / 190)) ** 8 * .08 + kick * .15;
+  const scale = Math.min(W / 36, H / 40) * beat;
+  dots.forEach(p => {
+    if (boom) { p.px += p.vx * dt; p.py += p.vy * dt; p.vy += 300 * dt; }
+    else { p.px += (W / 2 + p.x * scale - p.px) * .04; p.py += (H / 2 + p.y * scale - p.py) * .04; }
+    g.globalAlpha = boom ? Math.max(0, 1 - (now - boom) / 2200) : .85;
+    g.fillStyle = p.c; g.beginPath(); g.arc(p.px, p.py, p.s, 0, 7); g.fill();
+  });
+  requestAnimationFrame(draw);
+});
+
+new MutationObserver((_, o) => {
+  if (app.hidden) return;
+  o.disconnect();
+  boom = performance.now();
+  dots.forEach(p => { const a = Math.atan2(p.py - H / 2, p.px - W / 2) + R(-.3, .3), v = R(150, 900); p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v; });
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:25;pointer-events:none';
+  document.body.append(cv);
+}).observe(app, { attributes: true });
+})();
