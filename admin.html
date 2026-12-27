@@ -22,7 +22,23 @@ async function shrink(file) {
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   return c.toDataURL('image/jpeg', .82).split(',')[1];
 }
-const read = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(f); });
+// الفيديو والأغنية بيترفعوا على أجزاء، فمفيش حد لحجم الملف
+const CHUNK = 8 * 1024 * 1024;
+const piece = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+async function read(f) {
+  const url = await call({ action: 'upstart', name: f.name, mime: f.type || 'application/octet-stream', size: f.size });
+  for (let start = 0; start < f.size; start += CHUNK) {
+    $('#status').textContent = `بيرفع ${f.name}: ${Math.round(start / f.size * 100)}٪، متقفلش الصفحة`;
+    const data = await piece(f.slice(start, start + CHUNK));
+    let res;
+    for (let tries = 1; !res; tries++) { // لو النت فصل لحظة بيحاول تاني
+      try { res = await call({ action: 'upchunk', url, start, total: f.size, data }); }
+      catch (e) { if (tries >= 3) throw e; await new Promise(r => setTimeout(r, 2000)); }
+    }
+    if (res.id) return 'ID:' + res.id;
+  }
+  throw new Error('الرفع ماكملش');
+}
 function show(items) {
   $('#list').replaceChildren(...items.map(it => {
     const c = card(it), row = el('div', '', 'row');
@@ -50,7 +66,6 @@ $('#add').onsubmit = async e => {
   const needsVideo = type === 'gift' || type === 'reel';
   if (needsVideo && !isVideo) { $('#status').textContent = 'اختار فيديو'; return; }
   if (!needsVideo && isVideo) { $('#status').textContent = 'النوع ده بياخد صورة مش فيديو'; return; }
-  if (isVideo && f.size > 25e6) { $('#status').textContent = 'الفيديو أكبر من ٢٥ ميجا، صغره الأول'; return; }
   if (type !== 'todo' && !needsVideo && !date) { $('#status').textContent = 'اختار التاريخ الأول'; return; }
   $('#save').disabled = true; $('#status').textContent = 'بيتحفظ...';
   try {
@@ -78,7 +93,6 @@ $('#add').onsubmit = async e => {
     $('#status').textContent = `بيرفع ${i + 1} من ${files.length}، متقفلش الصفحة...`;
     try {
       if (!f.type.startsWith('video/')) throw new Error('مش فيديو');
-      if (f.size > 25e6) throw new Error('أكبر من ٢٥ ميجا');
       const name = title ? title + (files.length > 1 ? ' ' + (i + 1) : '') : f.name.replace(/\.[^.]+$/, '');
       show(await call({ action: 'add', type: 'reel', date: '', note: '', title: name, video: await read(f), mime: f.type }));
     } catch (err) { failed.push(f.name + ' (' + err.message + ')'); }
@@ -110,7 +124,6 @@ $('#add').onsubmit = async e => {
   e.preventDefault();
   const { id, type } = editing, f = $('#file').files[0], needsVideo = type === 'reel' || type === 'gift';
   if (f && needsVideo !== f.type.startsWith('video/')) { $('#status').textContent = needsVideo ? 'اختار فيديو' : 'اختار صورة'; return; }
-  if (f && needsVideo && f.size > 25e6) { $('#status').textContent = 'الفيديو أكبر من ٢٥ ميجا'; return; }
   if ((type === 'memory' || type === 'event') && !$('#date').value) { $('#status').textContent = 'اختار التاريخ'; return; }
   $('#save').disabled = true; $('#status').textContent = 'بيتحفظ...';
   try {
@@ -141,8 +154,6 @@ $('#add').onsubmit = async e => {
   e.preventDefault();
   const video = $('#evideo').files[0], audio = $('#eaudio').files[0];
   if ($('#type').value !== 'event' || (!video && !audio)) { await baseSubmit(e); ui(); return; }
-  if (video && video.size > 25e6) { $('#status').textContent = 'الفيديو أكبر من ٢٥ ميجا'; return; }
-  if (audio && audio.size > 10e6) { $('#status').textContent = 'الأغنية أكبر من ١٠ ميجا'; return; }
   const oldId = editing && editing.id;
   await baseSubmit(e); ui();
   if (!['اتحفظ', 'اتعدل'].includes($('#status').textContent)) return;
