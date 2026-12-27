@@ -26,7 +26,7 @@ const read = f => new Promise((ok, no) => { const r = new FileReader(); r.onload
 function show(items) {
   $('#list').replaceChildren(...items.map(it => {
     const c = card(it), row = el('div', '', 'row');
-    if (it.done) c.classList.add('done');
+    if (it.type === 'todo' && it.done) c.classList.add('done');
     const btn = (text, action) => {
       const b = el('button', text);
       let sure = action !== 'delete';
@@ -120,5 +120,52 @@ $('#add').onsubmit = async e => {
   } catch (err) { $('#status').textContent = err.message; }
   $('#save').disabled = false;
 };
+// فيديو وأغنية المناسبة
+let latest = [];
+const baseShow = show;
+show = items => {
+  latest = items; baseShow(items);
+  [...$('#list').children].forEach((c, i) => {
+    const it = items[i];
+    if (it.type === 'event' && (it.video || it.audio)) c.append(el('p', (it.video ? 'فيه فيديو ✓ ' : '') + (it.audio ? 'فيه أغنية ✓' : '')));
+  });
+};
+const extra = el('div');
+extra.innerHTML = '<label>فيديو يوم المناسبة (اختياري)<input id="evideo" type="file" accept="video/*"></label><label>أغنية يوم المناسبة (اختياري)<input id="eaudio" type="file" accept="audio/*,.mp3,.mpeg,.m4a"></label>';
+$('#save').before(extra);
+const baseUi = ui;
+ui = () => { baseUi(); extra.hidden = $('#type').value !== 'event'; };
+$('#type').onchange = ui; ui();
+const baseSubmit = $('#add').onsubmit;
+$('#add').onsubmit = async e => {
+  e.preventDefault();
+  const video = $('#evideo').files[0], audio = $('#eaudio').files[0];
+  if ($('#type').value !== 'event' || (!video && !audio)) { await baseSubmit(e); ui(); return; }
+  if (video && video.size > 25e6) { $('#status').textContent = 'الفيديو أكبر من ٢٥ ميجا'; return; }
+  if (audio && audio.size > 10e6) { $('#status').textContent = 'الأغنية أكبر من ١٠ ميجا'; return; }
+  const oldId = editing && editing.id;
+  await baseSubmit(e); ui();
+  if (!['اتحفظ', 'اتعدل'].includes($('#status').textContent)) return;
+  const id = oldId || latest[latest.length - 1].id;
+  $('#save').disabled = true;
+  try {
+    for (const [field, f] of [['video', video], ['audio', audio]]) {
+      if (!f) continue;
+      $('#status').textContent = field === 'video' ? 'بيرفع الفيديو...' : 'بيرفع الأغنية...';
+      show(await call({ action: 'attach', id, field, data: await read(f), mime: f.type || (field === 'video' ? 'video/mp4' : 'audio/mpeg') }));
+    }
+    $('#status').textContent = 'اتحفظ كله';
+  } catch (err) { $('#status').textContent = 'المناسبة اتحفظت بس الملف ما اترفعش: ' + err.message; }
+  $('#save').disabled = false;
+};
+// نوع المناسبة
+const kind = el('select'); kind.id = 'kind'; kind.setAttribute('aria-label', 'نوع المناسبة');
+[['birthday', '🎂 عيد ميلاد'], ['anniversary', '💞 ذكرى ارتباطنا'], ['engagement', '💍 خطوبة أو فرح'], ['other', '🎉 مناسبة تانية']]
+  .forEach(([v, t]) => { const o = el('option', t); o.value = v; kind.append(o); });
+extra.prepend(kind);
+const baseCall = call;
+call = data => baseCall((data.action === 'add' || data.action === 'edit') && $('#type').value === 'event' ? { ...data, kind: kind.value } : data);
+const baseStart = startEdit;
+startEdit = it => { baseStart(it); if (it.type === 'event') kind.value = it.done || (/ميلاد/.test(it.title) ? 'birthday' : 'other'); };
 login(show);
 </script></body></html>
