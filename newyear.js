@@ -15,8 +15,11 @@ css.textContent = `
 .ny button{width:auto;border-radius:99px;padding:10px 28px;margin-top:8px}
 .show{position:fixed;inset:0;z-index:58;background:#05020f}
 .show canvas{position:absolute;inset:0;width:100%;height:100%}
-.show div{position:absolute;inset:auto 0 9vh;text-align:center;color:#fff;font-size:1.4rem;padding:0 16px;text-shadow:0 0 16px #ff5f92}
-.show button{width:auto;border-radius:99px;padding:10px 30px}
+.show div{position:absolute;inset:25vh 0 0;overflow:auto;text-align:center;color:#fff6ee;padding:0 24px 40px}
+.show p{margin:0 auto 14px;max-width:460px;font-size:clamp(1.15rem,5vw,1.5rem);line-height:1.8;opacity:0;text-shadow:0 2px 12px #000,0 0 18px #ff5f9266}
+.show p.big{font-size:clamp(2.4rem,12vw,3.6rem);font-weight:700;color:#ffd166}
+.show div::before{content:'إلى ندى';display:block;color:#ff9fc0;letter-spacing:2px;margin-bottom:18px}
+.show button{width:auto;border-radius:99px;padding:10px 30px;background:none;border:1px solid #ffd166;color:#ffd166;opacity:0}
 body:has(.show)>button{display:none}
 @keyframes gold{to{background-position:300%}}`;
 document.head.append(css);
@@ -39,10 +42,17 @@ let opened = false;
 function show() {
   if (opened) return; opened = true;
   const box = make('div', 'show'), cv = make('canvas', ''), foot = make('div', ''), x = make('button', '', 'ادخلي حكايتنا');
-  foot.append(make('p', '', 'سنة جديدة وإنتي لسه أحلى حاجة فيها ❤️'), x); box.append(cv, foot); document.body.append(box);
+  const words = ['أنا بحبك', 'أنا اخترتك', 'أنا عاوزك', 'معلش... مش بإيدي', 'بحبك، بحبك أوي', 'افهمي حبي ده، والله مش بإيدي يا ندى', 'عدّينا بـ ٢٠٢٥ و ٢٠٢٦', 'ودلوقتي ٢٠٢٧', 'ولسه العمر كله', 'بحبك ❤️'];
+  const lines = words.map((t, i) => make('p', i === words.length - 1 ? 'big' : '', t));
+  foot.append(...lines, x);
+  [...lines, x].forEach((e, i) => {
+    const delay = calm ? 0 : 2600 + i * 2100;
+    e.animate([{ opacity: 0, transform: 'translateY(22px)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: calm ? 1 : 1400, delay, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(() => { if (box.isConnected) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, delay + 100);
+  }); box.append(cv, foot); document.body.append(box);
   const g = cv.getContext('2d'), W = cv.width = document.documentElement.clientWidth, H = cv.height = innerHeight;
   const off = make('canvas', ''); off.width = W; off.height = H;
-  const o = off.getContext('2d'); o.font = `900 ${Math.min(W / 2.7, 260)}px sans-serif`; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText('2027', W / 2, H * .4);
+  const o = off.getContext('2d'); o.font = `900 ${Math.min(W / 3.4, H * .16, 220)}px sans-serif`; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText('2027', W / 2, H * .14);
   const data = o.getImageData(0, 0, W, H).data, step = W < 600 ? 5 : 7, pts = [];
   for (let y = 0; y < H; y += step) for (let i = 0; i < W; i += step) if (data[(y * W + i) * 4 + 3] > 128) pts.push({ x: i, y, px: R(0, W), py: H + R(0, H) });
   const colors = ['#ffd166', '#ff5f92', '#b95cf4', '#6ee7ff', '#fff'];
@@ -53,8 +63,8 @@ function show() {
     g.globalCompositeOperation = 'source-over'; g.fillStyle = '#05020f55'; g.fillRect(0, 0, W, H);
     g.globalCompositeOperation = 'lighter';
     if (!calm && now > next) {
-      next = now + 550;
-      const cx = R(W * .1, W * .9), cy = R(H * .08, H * .65), c = colors[Math.random() * 4 | 0];
+      next = now + 1100;
+      const cx = R(W * .1, W * .9), cy = R(H * .05, H * .4), c = colors[Math.random() * 4 | 0];
       for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, v = R(1, 4.5); sparks.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c }); }
     }
     sparks = sparks.filter(s => s.life > 0);
